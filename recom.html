@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop.AI – Crop Disease Expert</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+/* ------------------ Base Reset ------------------ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* ------------------ LIGHT MODE COLORS ------------------ */
+:root {
+    --primary: #2e7d32;            /* green */
+    --primary-dark: #1b5e20;
+    --secondary: #66bb6a;
+    --bg: #ffffff;
+    --card-bg: #f7fff7;
+    --border: #c8e6c9;
+    --text-primary: #1b1b1b;
+    --text-secondary: #4f684f;
+    --sidebar-bg: #e8f5e9;
+    --code-bg: #e0ffe0;
+    --transition: all 0.3s ease;
+}
+
+/* ------------------ DARK MODE OVERRIDE ------------------ */
+.dark-mode {
+    --bg: #0f1a0f;
+    --sidebar-bg: #0c140c;
+    --card-bg: #122112;
+    --border: #1f3b1f;
+    --text-primary: #d7f8d7;
+    --text-secondary: #8fbf8f;
+    --code-bg: #0c280c;
+    --primary: #4caf50;
+    --primary-dark: #449d48;
+    --secondary: #81c784;
+}
+
+/* ------------------ Body ------------------ */
+body {
+    background: var(--bg);
+    color: var(--text-primary);
+    display: flex;
+    min-height: 100vh;
+    transition: var(--transition);
+}
+
+/* ------------------ Sidebar ------------------ */
+.sidebar {
+    width: 270px;
+    background: var(--sidebar-bg);
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    border-right: 1px solid var(--border);
+    padding: 25px 0;
+    transition: var(--transition);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 0 25px 30px;
+    border-bottom: 1px solid var(--border);
+}
+
+.logo-icon {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.logo-text {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--primary-dark);
+}
+
+.sidebar-menu {
+    padding: 25px;
+}
+
+.menu-item {
+    padding: 12px 15px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-secondary);
+    transition: var(--transition);
+}
+
+.menu-item.active,
+.menu-item:hover {
+    background: rgba(76, 175, 80, 0.15);
+    color: var(--primary-dark);
+}
+
+/* ------------------ Main Content ------------------ */
+.main-content {
+    margin-left: 270px;
+    flex: 1;
+    padding: 30px;
+}
+
+/* ------------------ Header ------------------ */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.header h1 {
+    font-size: 2rem;
+    color: var(--primary-dark);
+}
+
+.user-controls .btn {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: var(--transition);
+}
+
+.user-controls .btn:hover {
+    background: var(--secondary);
+    color: white;
+}
+
+/* ------------------ Cards ------------------ */
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-top: 25px;
+    transition: var(--transition);
+}
+
+.card-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+}
+
+.card-header h2 {
+    color: var(--primary-dark);
+    font-size: 1.3rem;
+}
+
+.card-body {
+    padding: 22px;
+}
+
+/* ------------------ Input Box ------------------ */
+textarea {
+    width: 100%;
+    min-height: 150px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text-primary);
+    transition: var(--transition);
+}
+
+textarea::placeholder {
+    color: var(--text-secondary);
+}
+
+/* ------------------ Ask Button ------------------ */
+#askButton {
+    margin-top: 18px;
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+#askButton:hover {
+    transform: translateY(-3px);
+}
+
+.output-container {
+    background: var(--bg);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+#outputArea {
+    padding: 22px;
+    min-height: 200px;
+    color: var(--text-primary);
+}
+
+/* ------------------ Dark Mode Toggle Icon ------------------ */
+.dark-icon { display: inline; }
+.light-icon { display: none; }
+
+.dark-mode .dark-icon { display: none; }
+.dark-mode .light-icon { display: inline; }
+
+</style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-leaf"></i></div>
+            <div class="logo-text">CROP DOCTOR</div>
+        </div>
+
+        <div class="sidebar-menu">
+            <div class="menu-item">
+                <i class="fas fa-user-graduate"></i>
+                <span class="menu-text"><a href="business.html" style="text-decoration: none; color: inherit;">Crop Disease Expert</a></span>
+            </div>
+        </div>
+        <div class="sidebar-menu">
+           <div class="menu-item active">
+                <i class="fas fa-seedling"></i>
+                Crop Recommendation
+            </div>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-item">
+                <i class="fas fa-user-graduate"></i>
+                <span class="menu-text"><a href="weather.html" style="text-decoration: none; color: inherit;">Crop Growing Weather</a></span>
+            </div>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-item">
+                <i class="fas fa-user-graduate"></i>
+                <span class="menu-text"><a href="schemes.html" style="text-decoration: none; color: inherit;">Government Schemes</a></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Page -->
+    <div class="main-content">
+
+        <div class="header">
+            <h1>Crop Recommendation Assistant</h1>
+
+            <div class="user-controls">
+                <button id="darkModeBtn" class="btn">
+                    <i class="fas fa-moon dark-icon"></i>
+                    <i class="fas fa-sun light-icon"></i>
+                    Dark Mode
+                </button>
+            </div>
+        </div>
+
+        <!-- Input Section -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-leaf"></i> Ask Crop Recommendation Queries</h2>
+            </div>
+
+            <div class="card-body">
+                <textarea id="questionInput" placeholder="Example: PH , Humidity Rainfall?"></textarea>
+                <button id="askButton"><i class="fas fa-paper-plane"></i> Ask Expert</button>
+            </div>
+        </div>
+
+        <!-- Output Section -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-microscope"></i> Expert's Response</h2>
+            </div>
+
+            <div class="card-body">
+                <div class="output-container">
+                    <div id="outputArea">I am here to recommend crop.</div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- main-content end -->
+
+<script src="config.js"></script>
+
+<script>
+// ------------------ Dark Mode Toggle ------------------
+const darkBtn = document.getElementById("darkModeBtn");
+
+darkBtn.addEventListener("click", () => {
+    document.body.classList.toggle("dark-mode");
+});
+
+// ------------------ Gemini API Logic (unchanged) ------------------
+const questionInput = document.getElementById('questionInput');
+const askButton = document.getElementById('askButton');
+const outputArea = document.getElementById('outputArea');
+
+const MODEL_NAME = "gemini-2.0-flash-001";
+
+const systemInstructionText =
+    "You are crop.AI Crop recommendation Expert. Help farmers to recommend crops properties, symptoms, treatments and prevention in english and hindi both according to the user question language ans No markdown, no symbols like *, -, ** in the response.also add a two lines space between english and hindi response";
+
+askButton.addEventListener('click', async () => {
+    const question = questionInput.value.trim();
+
+    if (!question) {
+        outputArea.innerHTML = '<p style="color:red;">Please type something!</p>';
+        return;
+    }
+
+    outputArea.innerHTML = "Analyzing your crop issue...";
+
+    const API_URL =
+        `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${GEMINI_API_KEY}`;
+
+    const requestBody = {
+        contents: [{ role: "user", parts: [{ text: question }] }],
+        system_instruction: { parts: [{ text: systemInstructionText }] }
+    };
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(requestBody)
+        });
+
+        const data = await response.json();
+
+        outputArea.innerHTML =
+            data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+            "No response received";
+    } catch (err) {
+        outputArea.innerHTML = "Error: " + err.message;
+    }
+});
+</script>
+
+</body>
+</html>
